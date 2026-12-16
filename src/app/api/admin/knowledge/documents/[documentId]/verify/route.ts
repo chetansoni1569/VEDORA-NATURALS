@@ -1,0 +1,14 @@
+import {NextRequest,NextResponse} from "next/server";
+import {getAuthenticatedSupabaseUser} from "@/lib/supabase/server";
+import {getSupabasePublicConfig} from "@/lib/supabase/config";
+export const runtime="nodejs";
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export async function POST(request:NextRequest,{params}:{params:Promise<{documentId:string}>}){
+ if(!getSupabasePublicConfig())return NextResponse.json({error:"Supabase is not configured."},{status:503});const auth=await getAuthenticatedSupabaseUser();if(!auth)return NextResponse.json({error:"Sign in as a knowledge administrator."},{status:401});if(auth.user.app_metadata?.role!=="admin")return NextResponse.json({error:"Knowledge administrator access is required."},{status:403});
+ const {documentId}=await params;if(!uuid.test(documentId))return NextResponse.json({error:"Document ID is invalid."},{status:400});let body:unknown;try{body=await request.json()}catch{return NextResponse.json({error:"Invalid request body."},{status:400})}if(!body||typeof body!=="object"||(body as {confirmReviewed?:unknown}).confirmReviewed!==true)return NextResponse.json({error:"Explicit review confirmation is required."},{status:400});
+ const {data:doc,error}=await auth.client.from("knowledge_documents").select("id,source_id,verification_status").eq("id",documentId).maybeSingle();if(error||!doc)return NextResponse.json({error:"Document was not found."},{status:404});if(doc.verification_status!=="unverified")return NextResponse.json({error:"Only unverified documents can be verified."},{status:409});
+ const {data:source}=await auth.client.from("knowledge_sources").select("access_status,approved_for_ingestion,license_name,terms_reviewed_at").eq("id",doc.source_id).maybeSingle();if(!source||source.access_status!=="approved"||!source.approved_for_ingestion||!source.license_name||!source.terms_reviewed_at)return NextResponse.json({error:"Source access and license review must be approved first."},{status:422});
+ const verifiedAt=new Date().toISOString();const {error:updateError}=await auth.client.from("knowledge_documents").update({verification_status:"verified",active:true,verified_at:verifiedAt,verified_by:auth.user.id}).eq("id",documentId);if(updateError)return NextResponse.json({error:"Document could not be verified."},{status:503});
+ const {error:chunkError}=await auth.client.from("document_chunks").update({verification_status:"verified"}).eq("document_id",documentId);if(chunkError){await auth.client.from("knowledge_documents").update({verification_status:"unverified",active:false,verified_at:null,verified_by:null}).eq("id",documentId);return NextResponse.json({error:"Document chunks could not be verified; changes were rolled back."},{status:503});}
+ return NextResponse.json({documentId,status:"verified",verifiedAt});
+}

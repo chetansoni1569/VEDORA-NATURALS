@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 460" fill="none">
+  <defs>
+    <radialGradient id="halo" cx="0" cy="0" r="1" gradientTransform="matrix(0 202 -202 0 210 214)" gradientUnits="userSpaceOnUse"><stop stop-color="#fffdf6"/><stop offset=".72" stop-color="#e8eddf"/><stop offset="1" stop-color="#dce4d4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="leaf" x1="153" x2="193" y1="63" y2="156" gradientUnits="userSpaceOnUse"><stop stop-color="#a5c79b"/><stop offset=".48" stop-color="#58875a"/><stop offset="1" stop-color="#2f5a3d"/></linearGradient>
+    <linearGradient id="leaf2" x1="234" x2="279" y1="54" y2="156" gradientUnits="userSpaceOnUse"><stop stop-color="#b4d1a2"/><stop offset=".55" stop-color="#6c9b67"/><stop offset="1" stop-color="#3c704b"/></linearGradient>
+    <radialGradient id="face" cx="0" cy="0" r="1" gradientTransform="matrix(0 176 -171 0 197 134)" gradientUnits="userSpaceOnUse"><stop stop-color="#f9fff0"/><stop offset=".7" stop-color="#dcebd2"/><stop offset="1" stop-color="#b6d1ad"/></radialGradient>
+    <linearGradient id="body" x1="126" x2="293" y1="263" y2="388" gradientUnits="userSpaceOnUse"><stop stop-color="#477950"/><stop offset=".55" stop-color="#28563b"/><stop offset="1" stop-color="#183d2d"/></linearGradient>
+    <linearGradient id="pot" x1="144" x2="278" y1="344" y2="423" gradientUnits="userSpaceOnUse"><stop stop-color="#f5ead0"/><stop offset=".55" stop-color="#d5bf91"/><stop offset="1" stop-color="#b89b62"/></linearGradient>
+    <filter id="shadow" x="39" y="18" width="342" height="428" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feColorMatrix in="SourceAlpha" result="hardAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0"/><feOffset dy="12"/><feGaussianBlur stdDeviation="13"/><feComposite in2="hardAlpha" operator="out"/><feColorMatrix values="0 0 0 0 0.12 0 0 0 0 0.22 0 0 0 0 0.15 0 0 0 0.18 0"/><feBlend in2="BackgroundImageFix" result="effect1_dropShadow"/><feBlend in="SourceGraphic" in2="effect1_dropShadow" result="shape"/></filter>
+  </defs>
+  <circle cx="210" cy="220" r="202" fill="url(#halo)"/>
+  <g filter="url(#shadow)">
+    <path d="M191 137c-44-25-59-65-51-108 39 8 68 28 79 68" fill="url(#leaf)" stroke="#315d3d" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M162 51c18 17 34 35 49 58" stroke="#c5d9b2" stroke-opacity=".68" stroke-width="3" stroke-linecap="round"/>
+    <path d="M220 105c9-48 42-76 88-84 7 44-8 83-48 111" fill="url(#leaf2)" stroke="#315d3d" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M283 42c-17 20-32 42-46 67" stroke="#d7e5c5" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
+    <path d="M210 129c-9-17-10-35-8-52" stroke="#315d3d" stroke-width="8" stroke-linecap="round"/>
+    <path d="M137 147c14-33 45-51 81-51 42 0 77 20 89 56 10 31 8 73-4 104-12 33-43 52-83 52-42 0-74-18-87-51-13-34-12-78 4-110Z" fill="url(#face)" stroke="#315d3d" stroke-width="3"/>
+    <path d="M157 151c13-19 30-29 48-31" stroke="#fff" stroke-opacity=".72" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="184" cy="196" rx="9" ry="13" fill="#203a2f"/><ellipse cx="255" cy="196" rx="9" ry="13" fill="#203a2f"/>
+    <circle cx="187" cy="192" r="3" fill="#fff"/><circle cx="258" cy="192" r="3" fill="#fff"/>
+    <path d="M206 220c5 5 11 5 16 0" stroke="#b77e5e" stroke-width="3" stroke-linecap="round"/>
+    <path d="M195 232c10 15 32 18 47 0" stroke="#315d3d" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="163" cy="220" rx="10" ry="5" fill="#d79176" fill-opacity=".4"/><ellipse cx="272" cy="220" rx="10" ry="5" fill="#d79176" fill-opacity=".4"/>
+    <path d="M139 277c-17 13-28 35-25 57 2 12 12 18 22 13 7-4 10-15 7-23" fill="url(#face)" stroke="#315d3d" stroke-width="3" stroke-linecap="round"/>
+    <path d="M281 277c17 13 28 35 25 57-2 12-12 18-22 13-7-4-10-15-7-23" fill="url(#face)" stroke="#315d3d" stroke-width="3" stroke-linecap="round"/>
+    <path d="M134 268c17-15 44-23 76-23s59 8 76 23l-11 98H145l-11-98Z" fill="url(#body)" stroke="#234c35" stroke-width="3"/>
+    <path d="M167 272c-3 28 3 55 13 72" stroke="#82a477" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/>
+    <path d="M144 350h132l-12 67c-2 10-10 17-20 17h-68c-10 0-18-7-20-17l-12-67Z" fill="url(#pot)" stroke="#a78d5d" stroke-width="3"/>
+    <path d="M141 349h138v18H141z" fill="#f8efd9" stroke="#a78d5d" stroke-width="3"/>
+    <path d="M167 389h87" stroke="#fff8e7" stroke-opacity=".68" stroke-width="4" stroke-linecap="round"/>
+    <path d="M184 407c8 5 19 5 27 0" stroke="#a78d5d" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

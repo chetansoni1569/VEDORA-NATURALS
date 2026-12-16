@@ -1,0 +1,30 @@
+import {getDevelopmentProducts,getPublicProducts} from "@/lib/products";
+export type Source={id:string;title:string;excerpt:string;source:string;status:"demo"|"reviewed"};
+export type KnowledgeDoc={id:string;title:string;text:string;source:string;status:"demo"|"reviewed";license:string};
+export const trustedSourceRegistry=[
+ {id:"ayush",name:"Ministry of AYUSH",url:"https://ayush.gov.in/",allowed:false,note:"Requires manual source approval and licensing review."},
+ {id:"ccras",name:"CCRAS",url:"https://ccras.nic.in/",allowed:false,note:"Requires manual source approval and licensing review."},
+ {id:"nmpb",name:"National Medicinal Plants Board",url:"https://nmpb.nic.in/",allowed:false,note:"Requires manual source approval and licensing review."},
+ {id:"who",name:"World Health Organization",url:"https://www.who.int/",allowed:false,note:"Requires document-level review and permitted use."},
+ {id:"pubmed",name:"PubMed",url:"https://pubmed.ncbi.nlm.nih.gov/",allowed:false,note:"Article rights and claim relevance must be reviewed."},
+];
+// Local demo notes only. These are not independently verified medical references.
+export const documents:KnowledgeDoc[]=[
+ {id:"note-tradition",title:"VEDA AI knowledge policy",text:"Traditional use is not proof of clinical effectiveness. VEDA AI explains traditional wellness context separately from established evidence and must not diagnose or prescribe.",source:"Local VEDORA demo note",status:"demo",license:"Project-authored policy text"},
+ {id:"note-safety",title:"VEDA AI safety policy",text:"Do not suggest stopping prescribed medicines, delaying care, or using unverified doses. Product ingredient and safety records in this demo are unverified sample data. Refer concerning symptoms to a qualified healthcare professional.",source:"Local VEDORA demo note",status:"demo",license:"Project-authored policy text"},
+ {id:"note-skin",title:"Botanical skincare context",text:"Neem and aloe are botanical ingredients used in some traditional and contemporary skincare contexts. This statement does not establish efficacy or suitability. Formulas, allergens, and safety must be checked for the actual product.",source:"Local VEDORA demo note",status:"demo",license:"Project-authored sample; needs review"}
+];
+const terms=(s:string)=>s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)||[];
+export function retrieve(query:string,k=3):Source[]{const qs=new Set(terms(query));return documents.map(d=>({d,score:terms(d.text+" "+d.title).reduce((n,t)=>n+(qs.has(t)?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,k).map(({d})=>({id:d.id,title:d.title,excerpt:d.text,source:d.source,status:d.status}));}
+export function searchCatalog(query:string,options:{includeDevelopmentSamples?:boolean}={}){const q=terms(query),catalog=options.includeDevelopmentSamples?getDevelopmentProducts():getPublicProducts();return catalog.map(p=>({product:p,score:q.filter(t=>`${p.name} ${p.category} ${p.subcategory} ${p.description} ${p.ingredients.join(" ")}`.toLowerCase().includes(t)).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,4).map(x=>x.product);}
+export function recommendVerifiedProducts(query:string,knownAllergies:string[]=[]){const q=query.toLowerCase();return getPublicProducts().filter(p=>p.category==="Ayurvedic Skincare"&&p.ingredients.length>0&&p.allergens.length>0&&!p.ingredients.some(i=>knownAllergies.some(a=>i.toLowerCase().includes(a.toLowerCase())))&&p.tags.some(tag=>q.includes(tag.toLowerCase())));}
+export function safetyCheck(q:string){const s=q.toLowerCase();if(/chest pain|seene me dard|can't breathe|cannot breathe|difficulty breathing|saans nahi|unconscious|stroke|suicid|severe bleeding|rapidly spreading redness|redness.{0,25}rapid|severe pain|high fever|\bfever\b|\bbukhar\b|(?:face|facial).{0,25}swelling|swelling.{0,25}(?:face|facial)|eye.{0,20}swelling|swelling.{0,20}eye|breathing difficulties|vomit(?:ing)? blood|blood in (?:my )?(?:stool|vomit)|black stools?|severe abdominal pain|severe stomach pain|difficulty swallowing/.test(s))return "urgent";if(/pregnan|garbhvati|breastfeed|nursing|interaction|medicine|medication|\bdawai\b|dose|dosage/.test(s))return "caution";return "general";}
+
+export type Chunk={id:string;documentId:string;text:string;source:string;status:KnowledgeDoc["status"];license:string};
+export function cleanText(text:string){return text.replace(/\u0000/g,"").replace(/[\t\r]+/g," ").replace(/\n{3,}/g,"\n\n").replace(/ {2,}/g," ").trim();}
+export function chunkDocument(doc:KnowledgeDoc,size=900,overlap=120):Chunk[]{const text=cleanText(doc.text),chunks:Chunk[]=[];let start=0,index=0;while(start<text.length){const end=Math.min(text.length,start+size);const part=text.slice(start,end).trim();if(part)chunks.push({id:`${doc.id}-${index++}`,documentId:doc.id,text:part,source:doc.source,status:doc.status,license:doc.license});if(end===text.length)break;start=Math.max(start+1,end-overlap);}return chunks;}
+export function extractHtml(html:string){return cleanText(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi," ").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">"));}
+// PDF text extraction is intentionally an adapter seam; add a parser only after a document's rights and source are approved.
+export function extractPdf(bytes:Uint8Array):never{void bytes;throw new Error("PDF extraction is not enabled. Add an approved parser and verify document permissions before ingestion.");}
+export const embeddingProvider={status:"not-configured" as const,embed:async(chunks:Chunk[]):Promise<number[][]>=>{void chunks;throw new Error("Embedding generation is not configured.");}};
+export const semanticStore={status:"not-configured" as const,upsert:async(chunks:Chunk[],vectors:number[][])=>{void chunks;void vectors;throw new Error("Vector storage is not configured.");},search:async(query:string,limit=5):Promise<Chunk[]>=>{void query;void limit;throw new Error("Semantic retrieval is not configured.");}};

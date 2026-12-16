@@ -1,0 +1,4 @@
+import {NextRequest,NextResponse} from "next/server";
+import {retrieveVerifiedKnowledge} from "@/lib/knowledge/retrieval";
+export const runtime="nodejs";
+export async function POST(request:NextRequest){let body:unknown;try{body=await request.json()}catch{return NextResponse.json({error:"Invalid request body."},{status:400})}const query=body&&typeof body==="object"?(body as {query?:unknown}).query:null;if(typeof query!=="string"||!query.trim()||query.length>1000)return NextResponse.json({error:"Provide a search query of up to 1000 characters."},{status:400});try{const results=await retrieveVerifiedKnowledge(query.trim(),{limit:6});return NextResponse.json({results,grounded:results.length>0});}catch{return NextResponse.json({error:"Verified knowledge search is temporarily unavailable."},{status:503});}}

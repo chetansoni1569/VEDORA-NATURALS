@@ -1,0 +1,29 @@
+# Dependencies and generated output
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+.vercel/
+*.tsbuildinfo
+
+# Local environment files and credentials; keep the placeholder template only
+.env
+.env.*
+!.env.example
+
+# Supabase CLI local metadata (project links, local versions, and transient state)
+supabase/.temp/
+
+# Local OS and editor artifacts
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Debug and package-manager logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
